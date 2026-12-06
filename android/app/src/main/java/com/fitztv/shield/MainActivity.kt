@@ -90,7 +90,8 @@ class MainActivity : Screen() {
         if (!isTv) {
             c.addView(button("🎮  Phone remote") { open(RemoteActivity::class.java) })
             c.addView(button("📦  Install APK on the Shield") { pick(REQ_APK) })
-            c.addView(button("📁  Send a file to the Shield (Downloads)") { pick(REQ_FILE) })
+            c.addView(button("🗂  Shield files (two-way transfer)") { open(FilesActivity::class.java) })
+            c.addView(button("📁  Quick send to the Shield (Downloads)") { pick(REQ_FILE) })
             c.addView(button("📺  Install this app on the Shield") {
                 task("Install on Shield") { h, o ->
                     o("Sending app to the Shield…")

@@ -27,6 +27,7 @@
         <activity android:name=".AppsActivity" android:exported="false" android:label="Apps &amp; RAM" />
         <activity android:name=".MonitorActivity" android:exported="false" android:label="Monitor" />
         <activity android:name=".LauncherActivity" android:exported="false" android:label="Launcher manager" />
+        <activity android:name=".FilesActivity" android:exported="false" android:label="Shield files" />
         <activity android:name=".RemoteActivity" android:exported="false" android:label="Remote"
             android:windowSoftInputMode="stateHidden|adjustResize" />
 

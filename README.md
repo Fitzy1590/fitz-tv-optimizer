@@ -47,7 +47,7 @@ The actions are **Disable/Enable**, **Block background** (the app still opens no
 **Tools (phone):**
 - Phone remote: D-pad, media keys, volume, sleep/wake, and typing or pasting text.
 - Install APKs, including `.apks`/`.xapk` split bundles.
-- Send files to the Shield's Download folder.
+- **Shield files (two-way transfer).** Browse the Shield's storage over Wi-Fi. Upload one or more phone files into any folder, or download a Shield file to your phone. You can also make folders and delete. Quick send to the Shield's Download folder is still there.
 - Install this app on the Shield. There's also an Install SD Maid SE button.
 
 **Automation & security:**
