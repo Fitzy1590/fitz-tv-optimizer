@@ -5,6 +5,8 @@ import android.content.pm.PackageManager
 import dadb.AdbKeyPair
 import dadb.AdbShellPacket
 import dadb.Dadb
+import okio.Sink
+import okio.Source
 import java.io.File
 import java.io.IOException
 import java.util.concurrent.ExecutorService
@@ -125,6 +127,14 @@ object Engine {
     fun installMultiple(host: String, apks: List<File>) = withRetry { connection(host).installMultiple(apks) }
     fun push(host: String, file: File, remote: String) =
         withRetry { connection(host).push(file, remote, 420, System.currentTimeMillis()) }
+
+    /** Streams [src] to the Shield (no temp copy). */
+    fun push(host: String, src: Source, remote: String) =
+        withRetry { connection(host).push(src, remote, 420, System.currentTimeMillis()) }
+
+    /** Streams a Shield file into [sink] (no temp copy). */
+    fun pull(host: String, remote: String, sink: Sink) =
+        withRetry { connection(host).pull(sink, remote) }
 
     /** A cached connection can go stale (Shield slept, Wi-Fi blip): reconnect once. */
     private fun <T> withRetry(block: () -> T): T = try { block() } catch (e: IOException) { reset(); block() }

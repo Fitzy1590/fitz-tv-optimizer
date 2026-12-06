@@ -29,6 +29,7 @@ class MainActivity : Screen() {
     private lateinit var optionalBox: CheckBox
     private lateinit var optimizeBox: CheckBox
     private lateinit var maintBox: CheckBox
+    private lateinit var updBox: CheckBox
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -90,7 +91,8 @@ class MainActivity : Screen() {
         if (!isTv) {
             c.addView(button("🎮  Phone remote") { open(RemoteActivity::class.java) })
             c.addView(button("📦  Install APK on the Shield") { pick(REQ_APK) })
-            c.addView(button("📁  Send a file to the Shield (Downloads)") { pick(REQ_FILE) })
+            c.addView(button("🗂  Shield files (two-way transfer)") { open(FilesActivity::class.java) })
+            c.addView(button("📁  Quick send to the Shield (Downloads)") { pick(REQ_FILE) })
             c.addView(button("📺  Install this app on the Shield") {
                 task("Install on Shield") { h, o ->
                     o("Sending app to the Shield…")
@@ -118,6 +120,9 @@ class MainActivity : Screen() {
         Engine.pref(this, "maint_last", "").takeIf { it.isNotEmpty() }?.let {
             c.addView(text("Last run: $it", 12f, color = COLOR_MUTED))
         }
+        updBox = check("⬇  Auto-update from GitHub when the app opens", "auto_update", true)
+        c.addView(updBox)
+        c.addView(button("Check for updates (now v${Updater.installedBuild(this)})") { checkUpdate(true) })
         c.addView(button("🔒  Turn off debugging (lock the Shield)") { lock() })
 
         log = TextView(this).apply {
@@ -138,6 +143,39 @@ class MainActivity : Screen() {
             }
         })
         actionViews.first().requestFocus()
+        val last = Engine.pref(this, "upd_last", "0").toLongOrNull() ?: 0
+        if (updBox.isChecked && System.currentTimeMillis() - last > 6 * 3600_000L) checkUpdate(false)
+    }
+
+    private fun checkUpdate(manual: Boolean) {
+        if (working) return
+        Engine.save(this, "upd_last", System.currentTimeMillis().toString())
+        if (manual) append("\n── Check for updates ──")
+        background(work = { Updater.latest() }) { r ->
+            r.onFailure { if (manual) append("Update check failed: ${it.message}") }
+            r.onSuccess { rel ->
+                val mine = Updater.installedBuild(this)
+                when {
+                    rel == null -> if (manual) append("No published release found.")
+                    rel.build <= mine -> if (manual) append("Up to date (build $mine).")
+                    else -> { append("Update found: build ${rel.build} (you have $mine). Downloading ${rel.size / 1024} KB…"); installUpdate(rel) }
+                }
+            }
+        }
+    }
+
+    private fun installUpdate(rel: Updater.Release) {
+        background(work = {
+            val f = Updater.download(this, rel)
+            // Phone: update the Shield's copy first, because installing here restarts this app.
+            if (!isTv && Engine.pref(this, "update_shield", true)) {
+                runOnUiThread { append("Updating the app on the Shield…") }
+                runCatching { Engine.install(Engine.host(this), f) }
+                    .onFailure { runOnUiThread { append("Shield not updated: ${Engine.explain(it, Engine.host(this))}") } }
+            }
+            runOnUiThread { append("Installing update…") }
+            Updater.installSelf(this, f)
+        }) { r -> r.onFailure { append(it.message ?: "Update failed.") } }
     }
 
     private fun open(cls: Class<*>, mode: String? = null) {

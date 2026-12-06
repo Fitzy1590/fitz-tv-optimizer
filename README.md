@@ -17,7 +17,7 @@ Every script previews by default and only changes things with `--apply`.
 
 An Android app that does everything above with buttons. Install it on your **phone** or directly on the **Shield**.
 
-**Get it:** [`dist/FitzTV-Optimizer.apk`](dist/FitzTV-Optimizer.apk), or the **optimizer-latest** pre-release on the Releases page. Open either while logged into GitHub, download the file, then open it to install. Android will ask you to allow installs from your browser or file manager.
+**Get it:** the **optimizer-latest** pre-release on the Releases page. Open either while logged into GitHub, download the file, then open it to install. Android will ask you to allow installs from your browser or file manager.
 
 **On the Shield, one time:** Settings → Device Preferences → About → click **Build** 7×. Then Developer options → turn on **Network debugging**.
 
@@ -47,10 +47,11 @@ The actions are **Disable/Enable**, **Block background** (the app still opens no
 **Tools (phone):**
 - Phone remote: D-pad, media keys, volume, sleep/wake, and typing or pasting text.
 - Install APKs, including `.apks`/`.xapk` split bundles.
-- Send files to the Shield's Download folder.
+- **Shield files (two-way transfer).** Browse the Shield's storage over Wi-Fi. Upload one or more phone files into any folder, or download a Shield file to your phone. You can also make folders and delete. Quick send to the Shield's Download folder is still there.
 - Install this app on the Shield. There's also an Install SD Maid SE button.
 
 **Automation & security:**
+- **Auto-update.** When the app opens (at most every 6 hours) it checks the `optimizer-latest` GitHub release. If it's newer, it downloads it and installs it. The Shield is updated silently over local ADB, and a phone update also updates the Shield's copy. On a phone, allow *Install unknown apps* for the app once. The repo must be public. The **Check for updates** button does it on demand.
 - **Nightly auto-maintenance** runs while the device is idle. It clears caches, re-disables anything an update switched back on, re-applies background blocks and pre-compiles updated apps.
 - **Turn off debugging** locks the Shield against network ADB. The app can't connect until you switch debugging back on.
 

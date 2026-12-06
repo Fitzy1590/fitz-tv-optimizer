@@ -3,6 +3,7 @@
 
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
     <uses-feature android:name="android.hardware.touchscreen" android:required="false" />
     <uses-feature android:name="android.software.leanback" android:required="false" />
 
@@ -27,8 +28,11 @@
         <activity android:name=".AppsActivity" android:exported="false" android:label="Apps &amp; RAM" />
         <activity android:name=".MonitorActivity" android:exported="false" android:label="Monitor" />
         <activity android:name=".LauncherActivity" android:exported="false" android:label="Launcher manager" />
+        <activity android:name=".FilesActivity" android:exported="false" android:label="Shield files" />
         <activity android:name=".RemoteActivity" android:exported="false" android:label="Remote"
             android:windowSoftInputMode="stateHidden|adjustResize" />
+
+        <receiver android:name=".UpdateReceiver" android:exported="false" />
 
         <service android:name=".MaintenanceJob" android:exported="false"
             android:permission="android.permission.BIND_JOB_SERVICE" />
