@@ -21,6 +21,10 @@ class MaintenanceJob : JobService() {
         Engine.worker.execute {
             val result = runCatching { Engine.lines(host, "maintain").joinToString("\n") }
                 .getOrElse { Engine.explain(it, host) }
+            // On the Shield, also pick up a new app version (silent, over local ADB).
+            if (Engine.isTv(this) && Engine.pref(this, "auto_update", true)) runCatching {
+                Updater.latest()?.takeIf { it.build > Updater.installedBuild(this) }?.let { Updater.installSelf(this, Updater.download(this, it)) }
+            }
             Engine.save(this, "maint_last", SimpleDateFormat("EEE d MMM HH:mm").format(Date()) + "\n" + result)
             jobFinished(params, false)
         }

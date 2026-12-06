@@ -19,8 +19,8 @@ android {
         applicationId = "com.fitztv.shield"
         minSdk = 26
         targetSdk = 35
-        versionCode = 4
-        versionName = "2.1"
+        versionCode = (findProperty("buildNumber") as String?)?.toInt() ?: 4
+        versionName = "2.2"
     }
 
     signingConfigs {

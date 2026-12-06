@@ -51,6 +51,7 @@ The actions are **Disable/Enable**, **Block background** (the app still opens no
 - Install this app on the Shield. There's also an Install SD Maid SE button.
 
 **Automation & security:**
+- **Auto-update.** When the app opens (at most every 6 hours) it checks the `optimizer-latest` GitHub release. If it's newer, it downloads it and installs it. The Shield is updated silently over local ADB, and a phone update also updates the Shield's copy. On a phone, allow *Install unknown apps* for the app once. The repo must be public. The **Check for updates** button does it on demand.
 - **Nightly auto-maintenance** runs while the device is idle. It clears caches, re-disables anything an update switched back on, re-applies background blocks and pre-compiles updated apps.
 - **Turn off debugging** locks the Shield against network ADB. The app can't connect until you switch debugging back on.
 
