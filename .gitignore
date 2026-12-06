@@ -1,2 +1,5 @@
 snapshots/
 apks/*.apk
+*.jks
+*.p12
+*.keystore

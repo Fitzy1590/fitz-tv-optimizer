@@ -23,7 +23,16 @@ jobs:
           java-version: "17"
       - name: Build release APK
         working-directory: android
-        run: ./gradlew --no-daemon -PbuildNumber=$((1000 + GITHUB_RUN_NUMBER)) assembleRelease
+        env:
+          KS_B64: ${{ secrets.FITZ_KEYSTORE_BASE64 }}
+          FITZ_KEYSTORE_PASSWORD: ${{ secrets.FITZ_KEYSTORE_PASSWORD }}
+          FITZ_KEY_ALIAS: ${{ secrets.FITZ_KEY_ALIAS }}
+          FITZ_KEY_PASSWORD: ${{ secrets.FITZ_KEY_PASSWORD }}
+        run: |
+          if [ -z "$KS_B64" ]; then echo "::error::Missing FITZ_KEYSTORE_* repository secrets, so the release would not be signed with your key (updates would break)."; exit 1; fi
+          echo "$KS_B64" | base64 -d > "$RUNNER_TEMP/fitz.p12"
+          export FITZ_KEYSTORE_FILE="$RUNNER_TEMP/fitz.p12"
+          ./gradlew --no-daemon -PbuildNumber=$((1000 + GITHUB_RUN_NUMBER)) assembleRelease
       - name: Publish as the "optimizer-latest" pre-release
         env:
           GH_TOKEN: ${{ github.token }}

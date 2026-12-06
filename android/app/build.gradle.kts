@@ -24,13 +24,14 @@ android {
     }
 
     signingConfigs {
-        // Self-signed personal key, committed so every build (local or CI) can
-        // update the installed app in place.
-        create("fitz") {
-            storeFile = rootDir.resolve("fitztv.jks")
-            storePassword = "fitztv"
-            keyAlias = "fitztv"
-            keyPassword = "fitztv"
+        // The release key lives in GitHub Actions secrets (decoded to a file by the workflow);
+        // it is not in the repo. Without it (local builds) the app is debug-signed.
+        val ks = System.getenv("FITZ_KEYSTORE_FILE")
+        if (ks != null) create("fitz") {
+            storeFile = file(ks)
+            storePassword = System.getenv("FITZ_KEYSTORE_PASSWORD")
+            keyAlias = System.getenv("FITZ_KEY_ALIAS")
+            keyPassword = System.getenv("FITZ_KEY_PASSWORD")
         }
     }
 
@@ -39,9 +40,8 @@ android {
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
-            signingConfig = signingConfigs.getByName("fitz")
+            signingConfig = signingConfigs.findByName("fitz") ?: signingConfigs.getByName("debug")
         }
-        debug { signingConfig = signingConfigs.getByName("fitz") }
     }
 
     sourceSets.getByName("main").assets.srcDir(shieldAssets)
